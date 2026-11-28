@@ -1,0 +1,7 @@
+{
+    "editor.tabSize": 2,
+    "editor.formatOnSave": true,
+    "vs-code-prettier-eslint.prettierLast": true,
+    "editor.defaultFormatter": "rvest.vs-code-prettier-eslint",
+    "python.terminal.useEnvFile": true
+}
