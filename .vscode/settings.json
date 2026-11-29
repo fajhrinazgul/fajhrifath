@@ -1,7 +1,59 @@
 {
-    "editor.tabSize": 2,
-    "editor.formatOnSave": true,
-    "vs-code-prettier-eslint.prettierLast": true,
-    "editor.defaultFormatter": "rvest.vs-code-prettier-eslint",
-    "python.terminal.useEnvFile": true
+  // ========== Personal Preferences (Non-Shareable) ========== //
+
+
+  // ========== Project Formatting (Shareable) ========== //
+  // Prettier Defaults
+  "editor.defaultFormatter": "vscode.typescript-language-features",
+  "editor.formatOnSave": true,
+  "prettier.requireConfig": true,
+  "prettier.singleQuote": true,
+  "files.trimTrailingWhitespace": true,
+  "files.insertFinalNewline": true,
+
+
+   // ESLint Integration
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "eslint.validate": ["javascript", "javascriptreact", "typescript", "typescriptreact"],
+
+  // ========== Language-Specific Formatters ========== //
+  // JS/TS (Prettier)
+  "[javascript]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features"
+  },
+  "[javascriptreact]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features"
+  },
+  "[typescript]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features"
+  },
+  "[typescriptreact]": {
+    "editor.defaultFormatter": "vscode.typescript-language-features"
+  },
+
+
+   // HTML/CSS (VS Code Defaults)
+  "[html]": {
+    "editor.defaultFormatter": "vscode.html-language-features"
+  },
+  "[css]": {
+    "editor.defaultFormatter": "vscode.css-language-features"
+  },
+  "[scss]": {
+    "editor.defaultFormatter": "vscode.css-language-features"
+  },
+
+
+  // Other Languages
+
+
+ // Emmet
+  "emmet.excludeLanguages": ["markdown"],
+  "emmet.extensionsPath": [""],
+  "emmet.includeLanguages": {
+    "javascript": "javascriptreact"
+  }
+
 }

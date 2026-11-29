@@ -36,15 +36,12 @@ export default async function AdminPage() {
             <p className="mt-2 text-sm text-slate-400">
               Kelola tulisan, draft, dan artikel yang diterbitkan.
             </p>
-            <p className="mt-4 text-sm text-sky-400">
-              CRUD artikel akan kita buat pada tahap berikutnya.
-            </p>
             <Link
-  href="/admin/articles"
-  className="mt-4 inline-block text-sm text-sky-400 hover:text-sky-300"
->
-  Kelola Artikel →
-</Link>
+              href="/admin/articles"
+              className="mt-4 inline-block text-sm text-sky-400 hover:text-sky-300"
+            >
+              Kelola Artikel →
+            </Link>
           </div>
 
           <div className="rounded-xl border border-slate-800 bg-[#0d1422] p-6">
@@ -52,9 +49,29 @@ export default async function AdminPage() {
             <p className="mt-2 text-sm text-slate-400">
               Kelola mod game, versi beta, status selesai, dan changelog.
             </p>
-            <p className="mt-4 text-sm text-sky-400">
-              CRUD proyek game akan menyusul.
+
+            <Link
+              href="/admin/games"
+              className="text-sky-400 hover:text-sky-300"
+            >
+              Kelola Proyek Game →
+            </Link>
+
+          </div>
+
+          <div className="rounded-xl border border-slate-800 bg-[#0d1422] p-6">
+            <h2 className="text-xl font-semibold">Komentar</h2>
+
+            <p className="mt-2 text-sm text-slate-400">
+              Tinjau, setujui, atau hapus komentar pengunjung.
             </p>
+
+            <Link
+              href="/admin/comments"
+              className="mt-4 inline-block text-sm text-sky-400 hover:text-sky-300"
+            >
+              Moderasi Komentar →
+            </Link>
           </div>
         </section>
       </div>

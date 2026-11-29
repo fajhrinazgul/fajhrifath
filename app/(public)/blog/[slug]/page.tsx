@@ -7,6 +7,7 @@ import DOMPurify from "isomorphic-dompurify";
 
 import { getDatabase } from "@/lib/mongodb";
 import type { Article } from "@/types/articles";
+import Image from "next/image";
 
 type Props = {
   params: Promise<{ slug: string }>;

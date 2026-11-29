@@ -7,20 +7,50 @@ import { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'})
+const geist = Geist({ subsets: ['latin'], variable: '--font-sans' })
 
 const fontMono = Geist_Mono({
   subsets: ["latin"],
   variable: "--font-mono",
 })
 
+const siteUrl =
+  process.env.NEXT_PUBLIC_SITE_URL || "https://fajhrifath.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+
   title: {
-    default: "AEROXEE — Developer & Game Translation",
+    default: "AEROXEE — Game Modding & Programming",
     template: "%s | AEROXEE",
   },
+
   description:
-    "Blog pribadi, catatan pemrograman, dan proyek modifikasi serta translasi game oleh AEROXEE.",
+    "AEROXEE adalah ruang untuk berbagi proyek game modding, penerjemahan game, pemrograman, dan eksperimen teknologi.",
+
+  applicationName: "AEROXEE",
+
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    siteName: "AEROXEE",
+    title: "AEROXEE — Game Modding & Programming",
+    description:
+      "Jelajahi proyek game modding, penerjemahan game, dan pemrograman bersama AEROXEE.",
+    url: siteUrl,
+  },
+
+  twitter: {
+    card: "summary_large_image",
+    title: "AEROXEE — Game Modding & Programming",
+    description:
+      "Proyek game, modding, penerjemahan, dan pemrograman.",
+  },
+
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({
