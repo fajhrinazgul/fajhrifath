@@ -1,6 +1,9 @@
 {
   "name": "aeroxee",
   "version": "0.0.1",
+  "overrides": {
+    "jsdom": "26.1.0"
+  },
   "type": "module",
   "private": true,
   "scripts": {
