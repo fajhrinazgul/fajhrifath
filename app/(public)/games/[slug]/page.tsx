@@ -24,6 +24,7 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { GameComments } from "@/components/games/game-comments";
+import ButtonBackToGames from "@/components/games/button-back-to-games";
 
 export const dynamic = "force-dynamic";
 
@@ -76,12 +77,7 @@ export default async function GameDetailPage({ params }: PageProps) {
 
     return (
         <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6">
-            <Link href="/games">
-                <Button variant="ghost" className="mb-6">
-                    <ArrowLeft className="mr-2 h-4 w-4" />
-                    Kembali ke Games
-                </Button>
-            </Link>
+            <ButtonBackToGames />
 
             <article>
                 <div className="overflow-hidden rounded-2xl border border-border bg-card">

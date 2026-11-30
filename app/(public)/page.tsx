@@ -112,7 +112,7 @@ export default function HomePage() {
                 <span className="size-3 rounded-full bg-yellow-400" />
                 <span className="size-3 rounded-full bg-green-400" />
                 <span className="ml-2 font-mono text-xs text-muted-foreground">
-                  aeroxee@dev:~
+                  fajhri@aeroxee:~
                 </span>
               </div>
               <div className="space-y-4 py-7 font-mono text-sm">
@@ -151,7 +151,7 @@ export default function HomePage() {
             </div>
             <Link href="/games">
               <Button variant="ghost" className="shrink-0">
-                  Semua proyek <ArrowDownRight className="ml-2 size-4" />
+                Semua proyek <ArrowDownRight className="ml-2 size-4" />
               </Button>
             </Link>
           </div>
@@ -172,7 +172,7 @@ export default function HomePage() {
                 <CardContent>
                   <Link href={`/games/${project.slug}`}>
                     <Button variant="outline" size="sm" >
-                        Detail proyek <ArrowRight className="ml-2 size-4" />
+                      Detail proyek <ArrowRight className="ml-2 size-4" />
                     </Button>
                   </Link>
                 </CardContent>

@@ -194,7 +194,7 @@ export default async function GamesPage({
                 </Badge>
 
                 <Link href={`/games/${game.slug}`}>
-                  <Button variant="outline" size="sm">
+                  <Button variant="outline" size="sm" className="cursor-pointer">
                     Lihat detail
                     <ArrowRight className="ml-2 size-4" />
                   </Button>

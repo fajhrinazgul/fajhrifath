@@ -8,6 +8,7 @@ import DOMPurify from "isomorphic-dompurify";
 import { getDatabase } from "@/lib/mongodb";
 import type { Article } from "@/types/articles";
 import Image from "next/image";
+import ButtonBackToBlog from "@/components/blog/button-back-to-blog";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -68,13 +69,7 @@ export default async function BlogDetailPage({ params }: Props) {
   return (
     <main className="min-h-screen bg-[#080b14] text-slate-100">
       <article className="mx-auto max-w-3xl px-5 py-12 sm:px-8 sm:py-16">
-        <Link
-          href="/blog"
-          className="inline-flex items-center gap-2 text-sm text-sky-400 transition hover:text-sky-300"
-        >
-          <span aria-hidden="true">←</span>
-          Kembali ke blog
-        </Link>
+        <ButtonBackToBlog />
 
         <header className="mt-8">
           {article.category && (
