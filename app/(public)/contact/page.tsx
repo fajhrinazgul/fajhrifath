@@ -25,20 +25,19 @@ export default function ContactPage() {
       </p>
 
       <Card className="mt-8">
-        <CardHeader>
+        <CardHeader className="flex gap-4">
           <Mail className="mb-2 size-6 text-primary" />
           <CardTitle>Kontak AEROXEE</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <p className="text-sm leading-6 text-muted-foreground">
-            Alamat email dan tautan media sosial belum dikonfigurasi.
-            Tambahkan informasi kontakmu sebelum website dipublikasikan.
+            Hubungi saya di <i>fathfajhri39@gmail.com</i>
           </p>
           <Link href="/">
             <Button variant="outline">
-                Kembali ke beranda
+              Kembali ke beranda
             </Button>
-            </Link>
+          </Link>
         </CardContent>
       </Card>
     </section>

@@ -230,6 +230,7 @@ export default async function GameDetailPage({ params }: PageProps) {
                                                 href={download.url}
                                                 target="_blank"
                                                 rel="noreferrer"
+                                                className="flex gap-2"
                                             >
                                                 <Download className="mr-2 h-4 w-4" />
                                                 {download.label}
