@@ -5,6 +5,7 @@ import { cn } from "@/lib/utils";
 import { Metadata } from "next";
 import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
+import Script from "next/script"
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' })
 
@@ -59,10 +60,17 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      lang="en"
+      lang="id"
       suppressHydrationWarning
       className={`${cn("antialiased", fontMono.variable, "font-sans", geist.variable)} dark`}
     >
+      <head>
+        <script
+          async
+          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5523329993364392"
+          crossOrigin="anonymous"
+        />
+      </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
         <div className="flex min-h-screen flex-col">
           <SiteHeader />
