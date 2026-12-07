@@ -2,15 +2,25 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { MessageCircle, Send } from "lucide-react";
+import { signIn, signOut, useSession } from "next-auth/react";
+import {
+    LogIn,
+    LogOut,
+    MessageCircle,
+    Reply,
+    Send,
+} from "lucide-react";
+
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Input } from "@/components/ui/input";
 
 type GameComment = {
     id: string;
+    userId: string | null;
     name: string;
+    image: string | null;
     content: string;
+    parentId: string | null;
     createdAt: string;
 };
 
@@ -19,9 +29,11 @@ type Props = {
 };
 
 export function GameComments({ slug }: Props) {
+    const { data: session, status } = useSession();
+
     const [comments, setComments] = useState<GameComment[]>([]);
-    const [name, setName] = useState("");
     const [content, setContent] = useState("");
+    const [replyTo, setReplyTo] = useState<GameComment | null>(null);
     const [loading, setLoading] = useState(true);
     const [sending, setSending] = useState(false);
     const [error, setError] = useState("");
@@ -29,8 +41,11 @@ export function GameComments({ slug }: Props) {
 
     const loadComments = useCallback(async () => {
         try {
+            setError("");
+
             const response = await fetch(
                 `/api/games/${encodeURIComponent(slug)}/comments`,
+                { cache: "no-store" },
             );
             const data = await response.json();
 
@@ -59,8 +74,13 @@ export function GameComments({ slug }: Props) {
         setError("");
         setSuccess("");
 
-        if (!name.trim() || !content.trim()) {
-            setError("Nama dan komentar wajib diisi.");
+        if (!session?.user) {
+            setError("Silakan login dengan Google terlebih dahulu.");
+            return;
+        }
+
+        if (!content.trim()) {
+            setError("Komentar wajib diisi.");
             return;
         }
 
@@ -73,9 +93,8 @@ export function GameComments({ slug }: Props) {
                     method: "POST",
                     headers: { "Content-Type": "application/json" },
                     body: JSON.stringify({
-                        name: name.trim(),
                         content: content.trim(),
-                        website: "",
+                        parentId: replyTo?.id ?? null,
                     }),
                 },
             );
@@ -87,8 +106,10 @@ export function GameComments({ slug }: Props) {
             }
 
             setContent("");
+            setReplyTo(null);
             setSuccess(
-                "Komentar terkirim dan sedang menunggu persetujuan admin.",
+                data.message ||
+                "Komentar terkirim dan menunggu persetujuan admin.",
             );
         } catch (err) {
             setError(
@@ -101,6 +122,94 @@ export function GameComments({ slug }: Props) {
         }
     }
 
+    const rootComments = comments.filter((comment) => !comment.parentId);
+
+    const repliesByParent = comments.reduce<Record<string, GameComment[]>>(
+        (groups, comment) => {
+            if (comment.parentId) {
+                (groups[comment.parentId] ??= []).push(comment);
+            }
+
+            return groups;
+        },
+        {},
+    );
+
+    function startReply(comment: GameComment) {
+        setReplyTo(comment);
+        setContent("");
+        setError("");
+        setSuccess("");
+
+        document
+            .getElementById(`game-comment-form-${slug}`)
+            ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function renderComment(comment: GameComment, isReply = false) {
+        return (
+            <article
+                key={comment.id}
+                className={`rounded-xl border border-border bg-card p-4 sm:p-5 ${isReply ? "mt-3" : ""
+                    }`}
+            >
+                <div className="flex items-start gap-3">
+                    {comment.image ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img
+                            src={comment.image}
+                            alt=""
+                            className="h-10 w-10 shrink-0 rounded-full object-cover"
+                        />
+                    ) : (
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-blue-500/10 font-semibold text-blue-400">
+                            {comment.name.charAt(0).toUpperCase()}
+                        </div>
+                    )}
+
+                    <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                            <p className="font-medium">{comment.name}</p>
+                            <time className="text-xs text-muted-foreground">
+                                {new Date(comment.createdAt).toLocaleString(
+                                    "id-ID",
+                                    {
+                                        dateStyle: "medium",
+                                        timeStyle: "short",
+                                    },
+                                )}
+                            </time>
+                        </div>
+
+                        <p className="mt-2 whitespace-pre-wrap break-words text-sm leading-7 text-muted-foreground">
+                            {comment.content}
+                        </p>
+
+                        {!isReply && (
+                            <Button
+                                type="button"
+                                variant="ghost"
+                                size="sm"
+                                className="mt-2 -ml-2"
+                                onClick={() => startReply(comment)}
+                            >
+                                <Reply className="mr-2 h-4 w-4" />
+                                Balas
+                            </Button>
+                        )}
+
+                        {!isReply &&
+                            (repliesByParent[comment.id] ?? []).map((reply) =>
+                                renderComment(reply, true),
+                            )}
+                    </div>
+                </div>
+            </article>
+        );
+    }
+
+    const isLoggedIn = status === "authenticated" && !!session?.user;
+
     return (
         <section className="space-y-6">
             <div className="flex items-center gap-2">
@@ -112,40 +221,126 @@ export function GameComments({ slug }: Props) {
             </div>
 
             <form
+                id={`game-comment-form-${slug}`}
                 onSubmit={handleSubmit}
                 className="space-y-4 rounded-xl border border-border bg-card p-5"
             >
-                <div className="space-y-2">
-                    <label htmlFor={`comment-name-${slug}`} className="text-sm font-medium">
-                        Nama
-                    </label>
-                    <Input
-                        id={`comment-name-${slug}`}
-                        value={name}
-                        onChange={(event) => setName(event.target.value)}
-                        placeholder="Masukkan nama"
-                        maxLength={40}
-                        required
-                    />
-                </div>
-
-                <div className="space-y-2">
-                    <label htmlFor={`comment-content-${slug}`} className="text-sm font-medium">
-                        Komentar
-                    </label>
-                    <Textarea
-                        id={`comment-content-${slug}`}
-                        value={content}
-                        onChange={(event) => setContent(event.target.value)}
-                        placeholder="Bagikan pendapatmu tentang proyek ini..."
-                        maxLength={1000}
-                        rows={4}
-                        required
-                    />
-                    <p className="text-right text-xs text-muted-foreground">
-                        {content.length}/1000 karakter
+                {status === "loading" ? (
+                    <p className="text-sm text-muted-foreground">
+                        Memeriksa sesi login...
                     </p>
-                </div>
+                ) : isLoggedIn ? (
+                    <>
+                        <div className="flex items-center justify-between gap-3">
+                            <div className="flex min-w-0 items-center gap-3">
+                                {session.user.image ? (
+                                    // eslint-disable-next-line @next/next/no-img-element
+                                    <img
+                                        src={session.user.image}
+                                        alt=""
+                                        className="h-10 w-10 rounded-full object-cover"
+                                    />
+                                ) : (
+                                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-blue-500/10">
+                                        {session.user.name?.charAt(0) || "U"}
+                                    </div>
+                                )}
+
+                                <div className="min-w-0">
+                                    <p className="truncate font-medium">
+                                        {session.user.name || "Pengguna Google"}
+                                    </p>
+                                    <p className="truncate text-xs text-muted-foreground">
+                                        {session.user.email}
+                                    </p>
+                                </div>
+                            </div>
+
+                            <Button
+                                type="button"
+                                variant="outline"
+                                size="sm"
+                                onClick={() => signOut()}
+                            >
+                                <LogOut className="mr-2 h-4 w-4" />
+                                Keluar
+                            </Button>
+                        </div>
+
+                        {replyTo && (
+                            <div className="flex items-center justify-between rounded-lg bg-blue-500/10 p-3 text-sm">
+                                <span>
+                                    Membalas <strong>{replyTo.name}</strong>
+                                </span>
+                                <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => setReplyTo(null)}
+                                >
+                                    Batal
+                                </Button>
+                            </div>
+                        )}
+
+                        <div className="space-y-2">
+                            <label
+                                htmlFor={`comment-content-${slug}`}
+                                className="text-sm font-medium"
+                            >
+                                {replyTo ? "Balasan" : "Komentar"}
+                            </label>
+
+                            <Textarea
+                                id={`comment-content-${slug}`}
+                                value={content}
+                                onChange={(event) =>
+                                    setContent(event.target.value)
+                                }
+                                placeholder={
+                                    replyTo
+                                        ? `Balas komentar ${replyTo.name}...`
+                                        : "Bagikan pendapatmu tentang proyek ini..."
+                                }
+                                maxLength={1000}
+                                rows={4}
+                                required
+                            />
+
+                            <p className="text-right text-xs text-muted-foreground">
+                                {content.length}/1000 karakter
+                            </p>
+                        </div>
+
+                        <Button type="submit" disabled={sending}>
+                            <Send className="mr-2 h-4 w-4" />
+                            {sending
+                                ? "Mengirim..."
+                                : replyTo
+                                    ? "Kirim Balasan"
+                                    : "Kirim Komentar"}
+                        </Button>
+                    </>
+                ) : (
+                    <div className="space-y-3">
+                        <p className="text-sm text-muted-foreground">
+                            Login dengan Google untuk menulis komentar dan
+                            membalas diskusi.
+                        </p>
+
+                        <Button
+                            type="button"
+                            onClick={() =>
+                                signIn("google", {
+                                    redirectTo: window.location.href,
+                                })
+                            }
+                        >
+                            <LogIn className="mr-2 h-4 w-4" />
+                            Login dengan Google
+                        </Button>
+                    </div>
+                )}
 
                 {error && (
                     <p role="alert" className="text-sm text-red-400">
@@ -158,11 +353,6 @@ export function GameComments({ slug }: Props) {
                         {success}
                     </p>
                 )}
-
-                <Button type="submit" disabled={sending}>
-                    <Send className="mr-2 h-4 w-4" />
-                    {sending ? "Mengirim..." : "Kirim Komentar"}
-                </Button>
             </form>
 
             <div className="space-y-4">
@@ -170,30 +360,12 @@ export function GameComments({ slug }: Props) {
                     <p className="text-sm text-muted-foreground">
                         Memuat komentar...
                     </p>
-                ) : comments.length === 0 ? (
+                ) : rootComments.length === 0 ? (
                     <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
                         Belum ada komentar. Jadilah yang pertama berdiskusi!
                     </p>
                 ) : (
-                    comments.map((comment) => (
-                        <article
-                            key={comment.id}
-                            className="rounded-xl border border-border bg-card p-5"
-                        >
-                            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-                                <p className="font-medium">{comment.name}</p>
-                                <time className="text-xs text-muted-foreground">
-                                    {new Date(comment.createdAt).toLocaleString("id-ID", {
-                                        dateStyle: "medium",
-                                        timeStyle: "short",
-                                    })}
-                                </time>
-                            </div>
-                            <p className="whitespace-pre-wrap break-words text-sm leading-7 text-muted-foreground">
-                                {comment.content}
-                            </p>
-                        </article>
-                    ))
+                    rootComments.map((comment) => renderComment(comment))
                 )}
             </div>
         </section>

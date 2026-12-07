@@ -7,6 +7,7 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import Script from "next/script"
 import { Analytics } from "@vercel/analytics/next";
+import { AuthSessionProvider } from "@/components/auth/session-provider";
 
 const geist = Geist({ subsets: ['latin'], variable: '--font-sans' })
 
@@ -73,12 +74,14 @@ export default function RootLayout({
         />
       </head>
       <body className="min-h-screen bg-background text-foreground antialiased">
-        <div className="flex min-h-screen flex-col">
-          <SiteHeader />
-          <main className="flex-1">{children}</main>
-          <SiteFooter />
-        </div>
-        <Analytics />
+        <AuthSessionProvider>
+          <div className="flex min-h-screen flex-col">
+            <SiteHeader />
+            <main className="flex-1">{children}</main>
+            <SiteFooter />
+          </div>
+          <Analytics />
+        </AuthSessionProvider>
       </body>
     </html>
   )

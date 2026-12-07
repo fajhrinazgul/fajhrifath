@@ -1,5 +1,8 @@
 
 import { NextResponse } from "next/server";
+import { ObjectId } from "mongodb";
+
+import { auth } from "@/auth";
 import { getDatabase } from "@/lib/mongodb";
 import type { GameComment } from "@/types/game-comment";
 
@@ -30,15 +33,18 @@ export async function GET(
         const comments = await db
             .collection<GameComment>("game_comments")
             .find({ gameSlug: slug, approved: true })
-            .sort({ createdAt: -1 })
-            .limit(50)
+            .sort({ createdAt: 1 })
+            .limit(500)
             .toArray();
 
         return NextResponse.json({
             comments: comments.map((comment) => ({
                 id: comment._id?.toString(),
+                userId: comment.userId ?? null,
                 name: comment.name,
+                image: comment.image ?? null,
                 content: comment.content,
+                parentId: comment.parentId ?? null,
                 createdAt: comment.createdAt,
             })),
         });
@@ -55,32 +61,43 @@ export async function POST(
     { params }: RouteContext,
 ) {
     try {
+        const session = await auth();
+
+        if (!session?.user?.id) {
+            return NextResponse.json(
+                { error: "Silakan login dengan Google terlebih dahulu." },
+                { status: 401 },
+            );
+        }
+
         const { slug } = await params;
         const body = await request.json();
 
-        const name =
-            typeof body.name === "string" ? body.name.trim() : "";
         const content =
             typeof body.content === "string"
                 ? body.content.trim()
                 : "";
 
-        // Honeypot sederhana untuk bot.
-        // Form asli nantinya harus membiarkan field website kosong.
-        if (typeof body.website === "string" && body.website.trim()) {
-            return NextResponse.json({ success: true });
-        }
+        const parentId =
+            body.parentId == null || body.parentId === ""
+                ? null
+                : typeof body.parentId === "string"
+                    ? body.parentId
+                    : undefined;
 
-        if (!name || name.length > 40) {
+        if (parentId === undefined) {
             return NextResponse.json(
-                { error: "Nama wajib diisi, maksimal 40 karakter." },
+                { error: "ID komentar induk tidak valid." },
                 { status: 400 },
             );
         }
 
         if (!content || content.length > 1000) {
             return NextResponse.json(
-                { error: "Komentar wajib diisi, maksimal 1000 karakter." },
+                {
+                    error:
+                        "Komentar wajib diisi dan maksimal 1000 karakter.",
+                },
                 { status: 400 },
             );
         }
@@ -99,10 +116,44 @@ export async function POST(
             );
         }
 
+        if (parentId !== null) {
+            if (!ObjectId.isValid(parentId)) {
+                return NextResponse.json(
+                    { error: "Komentar induk tidak valid." },
+                    { status: 400 },
+                );
+            }
+
+            const parent = await db
+                .collection<GameComment>("game_comments")
+                .findOne({
+                    _id: new ObjectId(parentId),
+                    gameSlug: slug,
+                    approved: true,
+                    $or: [
+                        { parentId: null },
+                        { parentId: { $exists: false } },
+                    ],
+                });
+
+            if (!parent) {
+                return NextResponse.json(
+                    {
+                        error:
+                            "Komentar induk tidak ditemukan atau tidak tersedia.",
+                    },
+                    { status: 400 },
+                );
+            }
+        }
+
         const comment: GameComment = {
             gameSlug: slug,
-            name,
+            userId: session.user.id,
+            name: session.user.name?.trim() || "Pengguna Google",
+            image: session.user.image || undefined,
             content,
+            parentId,
             approved: false,
             createdAt: new Date(),
         };
@@ -114,10 +165,14 @@ export async function POST(
         return NextResponse.json(
             {
                 success: true,
+                message:
+                    "Komentar terkirim dan menunggu persetujuan admin.",
                 comment: {
                     id: result.insertedId.toString(),
                     name: comment.name,
+                    image: comment.image ?? null,
                     content: comment.content,
+                    parentId: comment.parentId,
                     createdAt: comment.createdAt,
                 },
             },
