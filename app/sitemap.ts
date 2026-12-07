@@ -6,15 +6,14 @@ export const dynamic = "force-dynamic";
 
 type GameSitemapEntry = {
   slug: string;
-  status: string;
+  published: boolean;
   updatedAt?: Date;
   createdAt?: Date;
 };
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL ||
-    "https://aeroxee.my.id"
+    process.env.NEXT_PUBLIC_SITE_URL || "https://aeroxee.my.id"
   ).replace(/\/$/, "");
 
   const staticPages: MetadataRoute.Sitemap = [
@@ -65,21 +64,20 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const articlePages: MetadataRoute.Sitemap = articles.map((article) => ({
     url: `${siteUrl}/blog/${article.slug}`,
     lastModified:
-      article.updatedAt ??
-      article.publishedAt ??
-      new Date(),
+      article.updatedAt ?? article.publishedAt ?? new Date(),
     changeFrequency: "monthly",
     priority: 0.7,
   }));
 
-  // Detail game yang sudah dipublikasikan
+  // Detail game yang boleh diakses publik
   const games = await db
     .collection<GameSitemapEntry>("games")
     .find(
-      { status: "published" },
+      { published: true },
       {
         projection: {
           slug: 1,
+          published: 1,
           updatedAt: 1,
           createdAt: 1,
         },
@@ -89,10 +87,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const gamePages: MetadataRoute.Sitemap = games.map((game) => ({
     url: `${siteUrl}/games/${game.slug}`,
-    lastModified:
-      game.updatedAt ??
-      game.createdAt ??
-      new Date(),
+    lastModified: game.updatedAt ?? game.createdAt ?? new Date(),
     changeFrequency: "monthly",
     priority: 0.8,
   }));
