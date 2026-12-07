@@ -14,7 +14,7 @@ type GameSitemapEntry = {
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = (
     process.env.NEXT_PUBLIC_SITE_URL ||
-    "https://fajhrifath.vercel.app"
+    "https://aeroxee.my.id"
   ).replace(/\/$/, "");
 
   const staticPages: MetadataRoute.Sitemap = [
@@ -80,7 +80,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       {
         projection: {
           slug: 1,
-          status: 1,
           updatedAt: 1,
           createdAt: 1,
         },
